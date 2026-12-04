@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P67DS — Photonic-Quantum Hybrid Processor</title>
+<meta name="description" content="P67DS: a 3D-fabricated photonic-crystal processor architecture. Founder Edition.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#090A0F; --bg2:#0B0D14; --panel:rgba(18,21,30,.62); --panel-solid:#101319;
+  --cyan:#00F0FF; --violet:#7000FF; --cyan-dim:rgba(0,240,255,.35);
+  --ink:#E8F6FF; --ink-soft:#9FB3C8; --ink-faint:#5C6B7F;
+  --line:rgba(0,240,255,.16); --line-v:rgba(112,0,255,.24);
+  --display:"Space Grotesk",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--display);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* circuit grid texture */
+body:before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:
+    linear-gradient(rgba(0,240,255,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,240,255,.055) 1px,transparent 1px),
+    radial-gradient(circle at 20% 10%,rgba(112,0,255,.16),transparent 46%),
+    radial-gradient(circle at 82% 78%,rgba(0,240,255,.10),transparent 50%);
+  background-size:64px 64px,64px 64px,100% 100%,100% 100%}
+body:after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(120% 80% at 50% 0%,rgba(0,0,0,0) 40%,rgba(3,4,7,.9) 100%)}
+main,header.nav,footer{position:relative;z-index:2}
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 22px}
+.mono{font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;font-size:.66rem;color:var(--ink-faint)}
+h1,h2,h3{margin:0;font-weight:500;letter-spacing:-.02em}
+a{color:inherit}
+/* ---------- nav ---------- */
+header.nav{position:sticky;top:0;z-index:40;backdrop-filter:blur(18px) saturate(1.2);
+  background:rgba(9,10,15,.72);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:1rem;height:62px}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none}
+.monogram{width:34px;height:34px;flex:0 0 34px}
+.brand b{font-family:var(--mono);font-size:.82rem;letter-spacing:.22em;font-weight:600;color:var(--ink)}
+.brand span{font-family:var(--mono);font-size:.54rem;letter-spacing:.2em;color:var(--ink-faint);display:block;margin-top:2px}
+.nav-links{margin-left:auto;display:flex;gap:.15rem;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-family:var(--mono);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-soft);text-decoration:none;padding:.55rem .7rem;border-radius:4px;white-space:nowrap;
+  border:1px solid transparent;transition:.2s}
+.nav-links a:hover{color:var(--cyan);border-color:var(--line);background:rgba(0,240,255,.05)}
+/* ---------- hero ---------- */
+.hero{position:relative;padding:clamp(3rem,8vw,6.5rem) 0 clamp(2.5rem,6vw,4rem);
+  display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(1.5rem,4vw,3.5rem);align-items:center}
+.badge{display:inline-flex;align-items:center;gap:.55rem;font-family:var(--mono);font-size:.6rem;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);padding:.5rem .8rem;
+  border:1px solid var(--line);border-radius:999px;background:rgba(0,240,255,.06);
+  box-shadow:0 0 24px rgba(0,240,255,.14),inset 0 0 18px rgba(0,240,255,.05)}
+.badge i{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);
+  animation:blip 1.8s ease-in-out infinite}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.25}}
+.hero h1{font-size:clamp(2.3rem,6.4vw,4.4rem);line-height:.98;margin:1.2rem 0 1rem;font-weight:700;
+  letter-spacing:-.035em;text-transform:uppercase}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,var(--cyan),#8f7bff 60%,var(--violet));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 26px rgba(0,240,255,.35))}
+.hero p.lede{color:var(--ink-soft);font-size:clamp(.94rem,1.5vw,1.06rem);line-height:1.72;max-width:34rem;margin:0 0 1.9rem}
+.cta-row{display:flex;gap:.7rem;flex-wrap:wrap}
+.btn{font-family:var(--mono);font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;
+  padding:.95rem 1.35rem;border-radius:5px;border:1px solid var(--line);background:rgba(0,240,255,.07);
+  color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.6rem;
+  transition:.22s;position:relative;overflow:hidden}
+.btn:hover{border-color:var(--cyan);box-shadow:0 0 30px rgba(0,240,255,.3);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(100deg,rgba(0,240,255,.9),rgba(112,0,255,.9));color:#05070c;
+  border:0;font-weight:600;box-shadow:0 8px 40px rgba(0,240,255,.28)}
+.btn.primary:hover{box-shadow:0 10px 54px rgba(112,0,255,.45)}
+.btn.ghost{background:transparent}
+.hero-stats{display:flex;gap:1.6rem;margin-top:2.2rem;flex-wrap:wrap}
+.hero-stats div b{display:block;font-family:var(--mono);font-size:1.02rem;color:var(--cyan);letter-spacing:.02em}
+.hero-stats div span{font-family:var(--mono);font-size:.55rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+/* ---------- chip 3d ---------- */
+.scene{position:relative;display:grid;place-items:center;min-height:clamp(300px,44vw,460px);perspective:1300px}
+.scene:before{content:'';position:absolute;width:74%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,rgba(112,0,255,.28),rgba(0,240,255,.10) 45%,transparent 70%);
+  filter:blur(28px);animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1.06);opacity:1}}
+.chip3d{position:relative;width:clamp(210px,30vw,300px);aspect-ratio:1;transform-style:preserve-3d;
+  transform:rotateX(56deg) rotateZ(0deg);animation:spin 26s linear infinite;will-change:transform}
+@keyframes spin{to{transform:rotateX(56deg) rotateZ(360deg)}}
+.plate{position:absolute;inset:-9%;border-radius:10px;
+  background:linear-gradient(145deg,#0d1119,#05070b 60%,#0a0d15);
+  border:1px solid rgba(0,240,255,.32);
+  box-shadow:0 0 70px rgba(0,240,255,.20),inset 0 0 60px rgba(112,0,255,.22)}
+.plate:before{content:'';position:absolute;inset:5%;border-radius:6px;border:1px dashed rgba(0,240,255,.18)}
+.die{position:absolute;inset:0;border-radius:6px;overflow:hidden;background:
+  radial-gradient(circle at 50% 50%,#0d1a26,#070a10 70%);
+  border:1px solid rgba(112,0,255,.55);
+  box-shadow:inset 0 0 50px rgba(0,240,255,.16),0 0 40px rgba(112,0,255,.35)}
+.die svg{position:absolute;inset:0;width:100%;height:100%}
+.pins{position:absolute;inset:-9%;border-radius:10px;
+  background:repeating-linear-gradient(90deg,rgba(0,240,255,.55) 0 2px,transparent 2px 11px);
+  -webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);
+  -webkit-mask-composite:xor;mask-composite:exclude;padding:5px;opacity:.55}
+.pulse{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;
+  background:var(--cyan);box-shadow:0 0 18px 6px rgba(0,240,255,.7);opacity:0}
+.chip3d .pulse:nth-child(2){animation:pulse 3.2s ease-out infinite}
+.chip3d .pulse:nth-child(3){animation:pulse 3.2s ease-out .8s infinite;background:#a06bff;box-shadow:0 0 18px 6px rgba(160,107,255,.7)}
+.chip3d .pulse:nth-child(4){animation:pulse 3.2s ease-out 1.6s infinite}
+@keyframes pulse{0%{transform:scale(.2);opacity:0}18%{opacity:.95}70%{opacity:.15}100%{transform:scale(9);opacity:0}}
+</style>
+<style>
+/* ---------- section shell ---------- */
+section.blk{padding:clamp(3rem,7vw,5.5rem) 0;border-top:1px solid rgba(0,240,255,.09)}
+.s-head{display:flex;align-items:flex-end;gap:1.2rem;margin-bottom:2rem;flex-wrap:wrap}
+.s-head h2{font-size:clamp(1.5rem,3.4vw,2.35rem);line-height:1.06;letter-spacing:-.03em;flex:1;min-width:16rem}
+.s-head h2 em{font-style:normal;color:var(--cyan)}
+.s-head p{color:var(--ink-soft);font-size:.9rem;line-height:1.7;max-width:30rem;margin:0}
+.tag{font-family:var(--mono);font-size:.55rem;letter-spacing:.22em;text-transform:uppercase;color:var(--violet);
+  border:1px solid var(--line-v);padding:.3rem .55rem;border-radius:3px;background:rgba(112,0,255,.09)}
+/* ---------- glass panel ---------- */
+.glass{background:var(--panel);backdrop-filter:blur(20px) saturate(1.15);border:1px solid var(--line);
+  border-radius:12px;box-shadow:0 22px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05)}
+/* ---------- blueprint ---------- */
+.bp{display:grid;grid-template-columns:230px 1fr;gap:1rem}
+.layers{display:flex;flex-direction:column;gap:.4rem}
+.layers button{text-align:left;font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;
+  padding:.8rem .85rem;border-radius:6px;border:1px solid var(--line);background:rgba(10,13,20,.6);
+  color:var(--ink-soft);cursor:pointer;transition:.2s;line-height:1.5}
+.layers button b{display:block;color:var(--ink);font-size:.68rem;letter-spacing:.12em;margin-bottom:.2rem}
+.layers button:hover{border-color:var(--cyan-dim);color:var(--ink)}
+.layers button.on{background:linear-gradient(100deg,rgba(0,240,255,.14),rgba(112,0,255,.12));
+  border-color:var(--cyan);color:var(--ink);box-shadow:0 0 26px rgba(0,240,255,.16)}
+.bp-stage{position:relative;min-height:clamp(280px,42vw,430px);border-radius:12px;overflow:hidden;
+  background:radial-gradient(circle at 50% 45%,rgba(12,26,38,.9),rgba(6,8,13,.98) 72%);
+  border:1px solid var(--line)}
+.bp-stage svg{display:block;width:100%;height:100%}
+.bp-layer{opacity:0;transition:opacity .45s ease;pointer-events:none}
+.bp-layer.on{opacity:1;pointer-events:auto}
+.hot{cursor:pointer}
+.hot circle.halo{fill:rgba(0,240,255,.16);stroke:var(--cyan);stroke-width:1;transition:.25s}
+.hot circle.dot{fill:var(--cyan);filter:drop-shadow(0 0 8px var(--cyan))}
+.hot text{font-family:var(--mono);font-size:7px;fill:#05070c;text-anchor:middle;font-weight:600}
+.hot:hover circle.halo{fill:rgba(0,240,255,.34);r:13}
+.hot.on circle.halo{fill:rgba(112,0,255,.35);stroke:#a06bff}
+.pop{position:absolute;left:0;top:0;width:min(310px,86%);padding:.9rem 1rem;border-radius:8px;
+  background:rgba(8,11,17,.96);border:1px solid var(--cyan-dim);
+  box-shadow:0 18px 60px rgba(0,0,0,.7),0 0 30px rgba(0,240,255,.14);
+  opacity:0;transform:translateY(6px);pointer-events:none;transition:.22s;z-index:5}
+.pop.on{opacity:1;transform:translateY(0);pointer-events:auto}
+.pop h4{margin:0 0 .35rem;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
+.pop p{margin:0;font-size:.78rem;line-height:1.62;color:var(--ink-soft)}
+.pop .note{margin-top:.5rem;padding-top:.5rem;border-top:1px solid rgba(255,255,255,.08);
+  font-family:var(--mono);font-size:.58rem;letter-spacing:.08em;color:var(--violet);line-height:1.6}
+/* ---------- zerofab ---------- */
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin-top:1.2rem}
+.stage{padding:1.1rem;border-radius:12px;position:relative;overflow:hidden}
+.stage .num{font-family:var(--mono);font-size:.55rem;letter-spacing:.2em;color:var(--violet)}
+.stage h3{font-size:1rem;margin:.5rem 0 .5rem;letter-spacing:-.01em}
+.stage p{font-size:.8rem;line-height:1.66;color:var(--ink-soft);margin:0 0 .9rem}
+.stage svg{width:100%;height:auto;display:block;margin-bottom:.8rem}
+.stage .wire{stroke:rgba(0,240,255,.55);fill:none;stroke-width:1.1}
+.stage .wire.v{stroke:rgba(160,107,255,.6)}
+.stage .wire.d{stroke:rgba(0,240,255,.2);stroke-dasharray:3 4}
+.spec-card{border:1px solid var(--line);border-radius:8px;padding:.7rem .8rem;background:rgba(8,11,17,.7);cursor:pointer;
+  transition:.22s}
+.spec-card:hover{border-color:var(--cyan-dim);background:rgba(0,240,255,.05)}
+.spec-card summary{font-family:var(--mono);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--cyan);cursor:pointer;list-style:none}
+.spec-card summary::-webkit-details-marker{display:none}
+.spec-card dl{display:grid;grid-template-columns:auto 1fr;gap:.3rem .8rem;margin:.7rem 0 0;
+  font-family:var(--mono);font-size:.6rem}
+.spec-card dt{color:var(--ink-faint);letter-spacing:.08em}
+.spec-card dd{margin:0;color:var(--ink)}
+/* ---------- benchmark ---------- */
+.bench{display:grid;grid-template-columns:.9fr 1.1fr;gap:1.1rem}
+.controls{padding:1.2rem}
+.ctrl{margin-bottom:1.35rem}
+.ctrl label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.6rem;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.55rem}
+.ctrl label b{color:var(--cyan);font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:2px;
+  background:linear-gradient(90deg,var(--cyan),var(--violet));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:#0a0d14;border:2px solid var(--cyan);box-shadow:0 0 14px rgba(0,240,255,.7);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#0a0d14;
+  border:2px solid var(--cyan);box-shadow:0 0 14px rgba(0,240,255,.7);cursor:pointer}
+.outs{padding:1.2rem;display:flex;flex-direction:column;gap:.9rem}
+.metric{border:1px solid var(--line);border-radius:8px;padding:.8rem .9rem;background:rgba(8,11,17,.55)}
+.metric .top{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;
+  font-family:var(--mono);font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+.metric .top b{font-size:.95rem;letter-spacing:0;color:var(--ink);font-weight:600}
+.metric .top b.c{color:var(--cyan)}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:.6rem;overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;border-radius:3px;transition:width .55s cubic-bezier(.2,.8,.2,1)}
+.bar i.gpu{background:linear-gradient(90deg,#3a4152,#59637a)}
+.bar i.p67{background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 18px rgba(0,240,255,.5)}
+.legend{display:flex;gap:1.1rem;font-family:var(--mono);font-size:.55rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-faint);margin-top:.2rem}
+.legend span{display:flex;align-items:center;gap:.4rem}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.note-line{font-family:var(--mono);font-size:.55rem;line-height:1.7;letter-spacing:.06em;color:var(--ink-faint);
+  border-left:2px solid var(--line-v);padding-left:.7rem;margin-top:1rem}
+/* ---------- gallery ---------- */
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
+.shot{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);cursor:zoom-in;
+  background:#070a10;transition:.25s;aspect-ratio:1}
+.shot svg{display:block;width:100%;height:100%}
+.shot:hover{border-color:var(--cyan);box-shadow:0 0 30px rgba(0,240,255,.28);transform:translateY(-2px)}
+.shot figcaption{position:absolute;left:0;right:0;bottom:0;padding:.55rem .6rem;font-family:var(--mono);
+  font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);
+  background:linear-gradient(transparent,rgba(4,6,10,.92))}
+.lb{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:1.2rem;
+  background:rgba(3,4,8,.92);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:.25s}
+.lb.on{opacity:1;pointer-events:auto}
+.lb-box{width:min(880px,94vw);border-radius:14px;border:1px solid var(--cyan-dim);overflow:hidden;
+  background:#06080d;box-shadow:0 40px 120px rgba(0,0,0,.8),0 0 60px rgba(0,240,255,.16)}
+.lb-box svg{display:block;width:100%;height:auto}
+.lb-cap{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 1rem;font-family:var(--mono);
+  font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);
+  border-top:1px solid rgba(255,255,255,.07)}
+.lb-cap b{color:var(--cyan);font-weight:600}
+.lb-close{background:none;border:1px solid var(--line);color:var(--ink);border-radius:4px;
+  font-family:var(--mono);font-size:.58rem;letter-spacing:.14em;padding:.3rem .6rem;cursor:pointer}
+.lb-close:hover{border-color:var(--cyan);color:var(--cyan)}
+/* ---------- footer ---------- */
+footer{padding:clamp(3rem,7vw,5rem) 0 3rem;border-top:1px solid rgba(0,240,255,.12);text-align:center;
+  position:relative;overflow:hidden}
+footer:before{content:'';position:absolute;left:50%;top:-40%;width:70vw;height:70vw;transform:translateX(-50%);
+  background:radial-gradient(circle,rgba(112,0,255,.22),transparent 62%);filter:blur(40px);pointer-events:none}
+footer blockquote{margin:0 auto 1.2rem;max-width:34rem;font-size:clamp(1.15rem,2.8vw,1.7rem);
+  line-height:1.45;letter-spacing:-.02em;color:var(--ink)}
+footer blockquote em{font-style:normal;color:var(--cyan)}
+footer .sig{font-family:var(--mono);font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--violet)}
+footer .fine{font-family:var(--mono);font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-faint);margin-top:2rem}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;gap:1.5rem}
+  .scene{order:-1;min-height:300px}
+  .bp{grid-template-columns:1fr}
+  .layers{flex-direction:row;overflow-x:auto;padding-bottom:.3rem}
+  .layers button{min-width:180px}
+  .stages{grid-template-columns:1fr}
+  .bench{grid-template-columns:1fr}
+  .gal{grid-template-columns:repeat(2,1fr)}
+  .s-head{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+  .chip3d{animation:none}.scene:before{animation:none}.badge i{animation:none}
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top">
+      <svg class="monogram" viewBox="0 0 40 40" aria-hidden="true">
+        <defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#00F0FF"/><stop offset="1" stop-color="#7000FF"/></linearGradient></defs>
+        <rect x="1.2" y="1.2" width="37.6" height="37.6" rx="6" fill="none" stroke="url(#mg)" stroke-width="1.4" opacity=".9"/>
+        <rect x="6" y="6" width="28" height="28" rx="3" fill="none" stroke="#00F0FF" stroke-width=".6" opacity=".35"/>
+        <path d="M15 29V11h7.4a5.6 5.6 0 0 1 0 11.2H15" fill="none" stroke="url(#mg)" stroke-width="2.6"
+              stroke-linecap="square" stroke-linejoin="miter"/>
+        <circle cx="15" cy="11" r="1.6" fill="#00F0FF"/>
+      </svg>
+      <span><b>P67DS</b><span>PHOTONIC-QUANTUM</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#blueprint">Blueprint</a>
+      <a href="#zerofab">Zero-Fab</a>
+      <a href="#benchmark">Benchmarks</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#manifesto">Manifesto</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<!-- ================= HERO ================= -->
+<section class="hero wrap">
+  <div>
+    <span class="badge"><i></i>Architecture Series: P67DS // Founder Edition</span>
+    <h1>Beyond silicon.<br><em>Beyond limits.</em></h1>
+    <p class="lede">Introducing P67DS: a next-generation, 3D-fabricated photonic-crystal processor
+      architecture engineered from the ground up to outperform modern supercomputers on a fraction of the power.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="#blueprint">Explore P67DS Blueprints →</a>
+      <a class="btn ghost" href="#benchmark">Run the simulator</a>
+    </div>
+    <div class="hero-stats">
+      <div><b>1.2 ZFLOPS</b><span>Effective compute</span></div>
+      <div><b>18 kW</b><span>Package power</span></div>
+      <div><b>99.4%</b><span>Energy reduction</span></div>
+      <div><b>300 K</b><span>Room temperature</span></div>
+    </div>
+  </div>
+  <div class="scene" id="scene">
+    <div class="chip3d" id="chip">
+      <div class="plate"></div>
+      <div class="pins"></div>
+      <div class="die">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="tr" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#00F0FF" stop-opacity=".85"/>
+              <stop offset="1" stop-color="#7000FF" stop-opacity=".85"/></linearGradient>
+            <radialGradient id="core"><stop offset="0" stop-color="#00F0FF" stop-opacity=".9"/>
+              <stop offset="1" stop-color="#00F0FF" stop-opacity="0"/></radialGradient>
+          </defs>
+          <g stroke="url(#tr)" stroke-width=".8" fill="none" opacity=".8">
+            <path d="M20 40h60v20h40V40h60"/><path d="M20 70h40v30h80V70h40"/>
+            <path d="M20 120h50v25h60v-25h50"/><path d="M20 155h70v20h20v-20h70"/>
+            <path d="M40 20v20M70 20v20M130 20v20M160 20v20M40 180v-20M70 180v-20M130 180v-20M160 180v-20"/>
+          </g>
+          <circle cx="100" cy="100" r="46" fill="url(#core)" opacity=".55"/>
+          <circle cx="100" cy="100" r="30" fill="none" stroke="#00F0FF" stroke-width=".9" opacity=".75"/>
+          <circle cx="100" cy="100" r="30" fill="none" stroke="#00F0FF" stroke-width=".9" opacity=".5">
+            <animate attributeName="r" values="30;44;30" dur="4s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values=".5;0;.5" dur="4s" repeatCount="indefinite"/>
+          </circle>
+          <path d="M86 118V82h13a11 11 0 0 1 0 22H86" fill="none" stroke="#E8F6FF" stroke-width="4"
+                stroke-linecap="square" opacity=".95"/>
+          <circle cx="86" cy="82" r="2.4" fill="#00F0FF"/>
+        </svg>
+      </div>
+      <span class="pulse"></span><span class="pulse"></span><span class="pulse"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BLUEPRINT ================= -->
+<section class="blk" id="blueprint">
+  <div class="wrap">
+    <div class="s-head">
+      <h2>P67DS blueprint <em>&amp; architecture viewer</em></h2>
+      <p>Four stacked strata, one coherent machine. Switch layers and tap any node for the physics and the founder's notes.</p>
+    </div>
+    <div class="bp">
+      <div class="layers" id="layers">
+        <button class="on" data-layer="1"><b>L1 · Photonic Waveguides</b>Light-speed data routing</button>
+        <button data-layer="2"><b>L2 · Quantum Lattice</b>Zero-resistance logic gates</button>
+        <button data-layer="3"><b>L3 · Thermal Grid</b>Near-zero heat output</button>
+        <button data-layer="4"><b>L4 · Molecular Interposer</b>3D-printed substrate</button>
+      </div>
+      <div class="bp-stage glass" id="bp-stage">
+        <svg viewBox="0 0 640 400" id="bp-svg" role="img" aria-label="P67DS blueprint schematic">
+          <defs>
+            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M20 0H0V20" fill="none" stroke="rgba(0,240,255,.10)" stroke-width=".6"/>
+            </pattern>
+            <linearGradient id="flow" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#00F0FF" stop-opacity=".1"/>
+              <stop offset=".5" stop-color="#00F0FF" stop-opacity=".9"/>
+              <stop offset="1" stop-color="#7000FF" stop-opacity=".1"/></linearGradient>
+          </defs>
+          <rect width="640" height="400" fill="url(#grid)"/>
+          <g class="bp-layer on" data-l="1">
+            <g fill="none" stroke="url(#flow)" stroke-width="1.6">
+              <path d="M40 90h140c20 0 20 40 40 40h120c20 0 20-40 40-40h160"/>
+              <path d="M40 140h200c20 0 20 40 40 40h120c20 0 20-40 40-40h160" opacity=".8"/>
+              <path d="M40 190h120c20 0 20 40 40 40h240c20 0 20-40 40-40h120" opacity=".65"/>
+              <path d="M40 240h180c20 0 20 40 40 40h180c20 0 20-40 40-40h120" opacity=".5"/>
+            </g>
+            <g stroke="#a06bff" stroke-width=".7" opacity=".55">
+              <path d="M110 60v280M250 60v280M390 60v280M530 60v280"/>
+            </g>
+            <circle cx="320" cy="170" r="52" fill="none" stroke="#00F0FF" stroke-width="1.2" opacity=".8"/>
+            <circle cx="320" cy="170" r="34" fill="none" stroke="#7000FF" stroke-width="1" opacity=".7"/>
+            <text x="320" y="176" text-anchor="middle" font-family="JetBrains Mono,monospace"
+                  font-size="11" fill="#00F0FF" letter-spacing="2">P67DS</text>
+            <g class="hot" data-h="1a" tabindex="0" role="button" aria-label="Waveguide pitch spec">
+              <circle class="halo" cx="150" cy="130" r="11"/><circle class="dot" cx="150" cy="130" r="3.4"/>
+              <text x="150" y="132.6">1</text></g>
+            <g class="hot" data-h="1b" tabindex="0" role="button" aria-label="WDM bus spec">
+              <circle class="halo" cx="430" cy="210" r="11"/><circle class="dot" cx="430" cy="210" r="3.4"/>
+              <text x="430" y="212.6">2</text></g>
+            <g class="hot" data-h="1c" tabindex="0" role="button" aria-label="Photonic router spec">
+              <circle class="halo" cx="320" cy="170" r="11"/><circle class="dot" cx="320" cy="170" r="3.4"/>
+              <text x="320" y="172.6">3</text></g>
+          </g>
+          <g class="bp-layer" data-l="2">
+            <g stroke="#00F0FF" stroke-width=".7" opacity=".45" fill="none">
+              <path d="M120 110l40-24 40 24v48l-40 24-40-24z"/>
+              <path d="M280 110l40-24 40 24v48l-40 24-40-24z"/>
+              <path d="M440 110l40-24 40 24v48l-40 24-40-24z"/>
+              <path d="M200 210l40-24 40 24v48l-40 24-40-24z"/>
+              <path d="M360 210l40-24 40 24v48l-40 24-40-24z"/>
+              <path d="M160 134h120M320 134h120M240 234h120M200 182v28M360 182v28"/>
+            </g>
+            <g fill="#00F0FF">
+              <circle cx="160" cy="110" r="2.6"/><circle cx="320" cy="110" r="2.6"/><circle cx="480" cy="110" r="2.6"/>
+              <circle cx="240" cy="210" r="2.6"/><circle cx="400" cy="210" r="2.6"/>
+            </g>
+            <g class="hot" data-h="2a" tabindex="0" role="button" aria-label="Edge state spec">
+              <circle class="halo" cx="240" cy="234" r="11"/><circle class="dot" cx="240" cy="234" r="3.4"/>
+              <text x="240" y="236.6">1</text></g>
+            <g class="hot" data-h="2b" tabindex="0" role="button" aria-label="Gate latency spec">
+              <circle class="halo" cx="400" cy="210" r="11"/><circle class="dot" cx="400" cy="210" r="3.4"/>
+              <text x="400" y="212.6">2</text></g>
+            <g class="hot" data-h="2c" tabindex="0" role="button" aria-label="Coherence spec">
+              <circle class="halo" cx="320" cy="110" r="11"/><circle class="dot" cx="320" cy="110" r="3.4"/>
+              <text x="320" y="112.6">3</text></g>
+          </g>
+          <g class="bp-layer" data-l="3">
+            <g stroke="#00F0FF" stroke-width=".7" opacity=".4">
+              <path d="M80 200h480M320 60v280M140 80l360 240M500 80L140 320"/>
+            </g>
+            <g stroke="#a06bff" stroke-width=".6" opacity=".5" fill="none">
+              <circle cx="320" cy="200" r="60"/><circle cx="320" cy="200" r="100"/><circle cx="320" cy="200" r="140"/>
+            </g>
+            <g fill="#00F0FF" opacity=".85">
+              <circle cx="320" cy="60" r="2.4"/><circle cx="480" cy="200" r="2.4"/>
+              <circle cx="320" cy="340" r="2.4"/><circle cx="160" cy="200" r="2.4"/>
+            </g>
+            <g class="hot" data-h="3a" tabindex="0" role="button" aria-label="Cold plate spec">
+              <circle class="halo" cx="320" cy="200" r="11"/><circle class="dot" cx="320" cy="200" r="3.4"/>
+              <text x="320" y="202.6">1</text></g>
+            <g class="hot" data-h="3b" tabindex="0" role="button" aria-label="Phononic bandgap spec">
+              <circle class="halo" cx="420" cy="290" r="11"/><circle class="dot" cx="420" cy="290" r="3.4"/>
+              <text x="420" y="292.6">2</text></g>
+            <g class="hot" data-h="3c" tabindex="0" role="button" aria-label="Power envelope spec">
+              <circle class="halo" cx="200" cy="120" r="11"/><circle class="dot" cx="200" cy="120" r="3.4"/>
+              <text x="200" y="122.6">3</text></g>
+          </g>
+          <g class="bp-layer" data-l="4">
+            <g fill="none" stroke="#00F0FF" stroke-width=".8" opacity=".5">
+              <rect x="120" y="110" width="400" height="180" rx="4"/>
+              <rect x="150" y="135" width="340" height="130" rx="3" stroke="#a06bff"/>
+              <rect x="180" y="160" width="280" height="80" rx="2"/>
+            </g>
+            <g fill="#00F0FF" opacity=".7">
+              <circle cx="180" cy="130" r="1.8"/><circle cx="220" cy="130" r="1.8"/><circle cx="260" cy="130" r="1.8"/>
+              <circle cx="300" cy="130" r="1.8"/><circle cx="340" cy="130" r="1.8"/><circle cx="380" cy="130" r="1.8"/>
+              <circle cx="420" cy="130" r="1.8"/><circle cx="460" cy="130" r="1.8"/>
+              <circle cx="180" cy="270" r="1.8"/><circle cx="220" cy="270" r="1.8"/><circle cx="260" cy="270" r="1.8"/>
+              <circle cx="300" cy="270" r="1.8"/><circle cx="340" cy="270" r="1.8"/><circle cx="380" cy="270" r="1.8"/>
+              <circle cx="420" cy="270" r="1.8"/><circle cx="460" cy="270" r="1.8"/>
+            </g>
+            <g class="hot" data-h="4a" tabindex="0" role="button" aria-label="Interposer stack spec">
+              <circle class="halo" cx="320" cy="200" r="11"/><circle class="dot" cx="320" cy="200" r="3.4"/>
+              <text x="320" y="202.6">1</text></g>
+            <g class="hot" data-h="4b" tabindex="0" role="button" aria-label="Routing density spec">
+              <circle class="halo" cx="200" cy="250" r="11"/><circle class="dot" cx="200" cy="250" r="3.4"/>
+              <text x="200" y="252.6">2</text></g>
+            <g class="hot" data-h="4c" tabindex="0" role="button" aria-label="Fab time spec">
+              <circle class="halo" cx="440" cy="150" r="11"/><circle class="dot" cx="440" cy="150" r="3.4"/>
+              <text x="440" y="152.6">3</text></g>
+          </g>
+        </svg>
+        <div class="pop" id="pop" role="status" aria-live="polite">
+          <h4 id="pop-t">Spec</h4><p id="pop-p"></p><p class="note" id="pop-n"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ================= ZERO-FAB ================= -->
+<section class="blk" id="zerofab">
+  <div class="wrap">
+    <div class="s-head">
+      <h2>The <em>Zero-Fab</em> breakthrough</h2>
+      <p>No multi-billion-dollar lithography fab. P67DS is grown, printed and calibrated in three stages, from
+        molecular interposer to phase-locked photonic lattice.</p>
+      <span class="tag">3-stage process</span>
+    </div>
+    <div class="stages">
+      <article class="stage glass">
+        <span class="num">STAGE 01</span>
+        <svg viewBox="0 0 260 120" aria-hidden="true">
+          <g class="wire d"><path d="M20 20h220M20 100h220"/></g>
+          <g class="wire"><rect x="46" y="44" width="168" height="34" rx="3"/>
+            <path d="M46 56h168M46 66h168"/></g>
+          <g class="wire v"><path d="M130 16v20"/><path d="M112 30h36"/></g>
+          <g fill="#00F0FF"><circle cx="130" cy="36" r="2.6"/><circle cx="96" cy="61" r="1.8"/>
+            <circle cx="164" cy="61" r="1.8"/></g>
+          <g class="wire d"><path d="M60 88v8M92 88v8M124 88v8M156 88v8M188 88v8"/></g>
+        </svg>
+        <h3>Substrate printing</h3>
+        <p>A dielectric-and-metal interposer is printed molecule by molecule, eleven layers deep, at two microns
+          routing pitch. No mask set, no reticle, no wafer stepper.</p>
+        <details class="spec-card">
+          <summary>CAD Spec Card →</summary>
+          <dl><dt>Layers</dt><dd>11 printed strata</dd><dt>Pitch</dt><dd>2 µm routing</dd>
+            <dt>Tolerance</dt><dd>±0.4 µm</dd><dt>Print time</dt><dd>38 hours</dd></dl>
+        </details>
+      </article>
+      <article class="stage glass">
+        <span class="num">STAGE 02</span>
+        <svg viewBox="0 0 260 120" aria-hidden="true">
+          <g class="wire" fill="none">
+            <path d="M130 60l26-15v30l-26 15-26-15V45z"/>
+            <path d="M104 45l-24-14M156 45l24-14M104 75l-24 14M156 75l24 14"/>
+          </g>
+          <g class="wire v" fill="none">
+            <path d="M80 31l20-12 20 12v24l-20 12-20-12z" opacity=".7"/>
+            <path d="M180 31l20-12 20 12v24l-20 12-20-12z" opacity=".7"/>
+            <path d="M80 89l20-12 20 12v24l-20 12-20-12z" opacity=".7"/>
+            <path d="M180 89l20-12 20 12v24l-20 12-20-12z" opacity=".7"/>
+          </g>
+          <g fill="#00F0FF"><circle cx="130" cy="60" r="3"/><circle cx="100" cy="19" r="2"/>
+            <circle cx="200" cy="19" r="2"/><circle cx="100" cy="101" r="2"/><circle cx="200" cy="101" r="2"/></g>
+        </svg>
+        <h3>Crystal lattice growth</h3>
+        <p>Photonic crystals are grown epitaxially into the interposer wells until the topological lattice
+          self-aligns. Edge states carry light without backscatter.</p>
+        <details class="spec-card">
+          <summary>CAD Spec Card →</summary>
+          <dl><dt>Cell pitch</dt><dd>180 nm</dd><dt>Lattice</dt><dd>Floquet topological</dd>
+            <dt>Growth</dt><dd>Epitaxial, 6 hours</dd><dt>Defect rate</dt><dd>&lt; 0.002 / cm²</dd></dl>
+        </details>
+      </article>
+      <article class="stage glass">
+        <span class="num">STAGE 03</span>
+        <svg viewBox="0 0 260 120" aria-hidden="true">
+          <g class="wire d"><path d="M20 60h220"/></g>
+          <g class="wire"><rect x="86" y="36" width="88" height="48" rx="3"/>
+            <circle cx="130" cy="60" r="13"/></g>
+          <g class="wire v"><path d="M40 60h44M176 60h44"/><path d="M130 12v20M130 88v20"/></g>
+          <g fill="#00F0FF"><circle cx="130" cy="60" r="3"/><circle cx="84" cy="60" r="1.8"/><circle cx="176" cy="60" r="1.8"/></g>
+        </svg>
+        <h3>Laser calibration</h3>
+        <p>Every waveguide is phase-locked to the master clock with a scanning interferometer, then the die is
+          sealed and burned in for 72 hours.</p>
+        <details class="spec-card">
+          <summary>CAD Spec Card →</summary>
+          <dl><dt>Wavelength</dt><dd>1550 nm C-band</dd><dt>Phase error</dt><dd>&lt; 0.3 rad</dd>
+            <dt>Burn-in</dt><dd>72 hours</dd><dt>Yield</dt><dd>94% first pass</dd></dl>
+        </details>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BENCHMARK ================= -->
+<section class="blk" id="benchmark">
+  <div class="wrap">
+    <div class="s-head">
+      <h2>Live <em>benchmark</em> simulator</h2>
+      <p>Set the workload. The model uses the P67DS spec sheet against a current-generation flagship GPU cluster.</p>
+      <span class="tag">Interactive</span>
+    </div>
+    <div class="bench">
+      <div class="controls glass">
+        <div class="ctrl">
+          <label>Model parameters <b id="v-params">70 B</b></label>
+          <input type="range" id="params" min="7" max="1000" step="1" value="70">
+        </div>
+        <div class="ctrl">
+          <label>Training tokens <b id="v-tokens">2.0 T</b></label>
+          <input type="range" id="tokens" min="1" max="20" step="1" value="2">
+        </div>
+        <div class="ctrl">
+          <label>Cluster efficiency <b id="v-eff">70%</b></label>
+          <input type="range" id="eff" min="40" max="100" step="1" value="70">
+        </div>
+        <p class="note-line">P67DS: 1.2 ZFLOPS effective, 18 kW package.<br>
+          GPU reference: 1.5 EFLOPS, 3.0 MW cluster.<br>
+          FLOPs = 6 × parameters × tokens.</p>
+      </div>
+      <div class="outs glass">
+        <div class="metric">
+          <div class="top"><span>Training time</span><b class="c" id="out-time">—</b></div>
+          <div class="bar"><i class="p67" id="bar-t-p67"></i></div>
+          <div class="bar" style="margin-top:4px"><i class="gpu" id="bar-t-gpu"></i></div>
+          <div class="legend"><span><i style="background:linear-gradient(90deg,#00F0FF,#7000FF)"></i>P67DS</span>
+            <span><i style="background:#59637a"></i>GPU cluster</span></div>
+        </div>
+        <div class="metric">
+          <div class="top"><span>Energy per run</span><b id="out-energy">—</b></div>
+          <div class="bar"><i class="gpu" id="bar-e-gpu"></i></div>
+          <div class="bar" style="margin-top:4px"><i class="p67" id="bar-e-p67"></i></div>
+        </div>
+        <div class="metric">
+          <div class="top"><span>Compute throughput</span><b id="out-speedup">—</b></div>
+          <div class="bar"><i class="p67" id="bar-s"></i></div>
+        </div>
+        <p class="note-line">Figures are derived from published spec, not measured silicon. The "days to seconds"
+          headline holds at frontier scale; small workloads compress to milliseconds on both machines.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ================= GALLERY ================= -->
+<section class="blk" id="gallery">
+  <div class="wrap">
+    <div class="s-head">
+      <h2>Design <em>gallery</em> &amp; inspiration vault</h2>
+      <p>Die renders, macro circuit patterns and casing studies. Tap any frame to inspect it full size.</p>
+      <span class="tag">8 plates</span>
+    </div>
+    <div class="gal" id="gal"></div>
+  </div>
+</section>
+</main>
+
+<!-- ================= MANIFESTO ================= -->
+<footer id="manifesto">
+  <div class="wrap">
+    <blockquote>"Engineered without permission. Built to redefine what is <em>possible</em>."</blockquote>
+    <p class="sig">— P // Creator of P67DS</p>
+    <p class="fine">P67DS · Architecture Series · Founder Edition · Confidential R&amp;D document</p>
+  </div>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Gallery detail">
+  <div class="lb-box">
+    <div id="lb-art"></div>
+    <div class="lb-cap"><span id="lb-t">Plate</span><button class="lb-close" id="lb-x">Close ✕</button></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ---------- chip tilt ---------- */
+  var scene = $('#scene'), chip = $('#chip');
+  if (scene && chip && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    scene.addEventListener('pointermove', function (e) {
+      var r = scene.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      chip.style.animationPlayState = 'paused';
+      chip.style.transform = 'rotateX(' + (56 - y * 22) + 'deg) rotateZ(' + (x * 40) + 'deg)';
+    });
+    scene.addEventListener('pointerleave', function () {
+      chip.style.animationPlayState = '';
+      chip.style.transform = '';
+    });
+  }
+
+  /* ---------- blueprint layers ---------- */
+  var layerBtns = $$('#layers button'), layerGroups = $$('.bp-layer'), pop = $('#pop');
+  function hidePop() { pop.classList.remove('on'); $$('.hot').forEach(function (h) { h.classList.remove('on'); }); }
+  layerBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      layerBtns.forEach(function (x) { x.classList.toggle('on', x === b); });
+      var L = b.getAttribute('data-layer');
+      layerGroups.forEach(function (g) { g.classList.toggle('on', g.getAttribute('data-l') === L); });
+      hidePop();
+    });
+  });
+
+  /* ---------- hotspots ---------- */
+  var SPECS = {
+    '1a': ['Waveguide pitch', '42 nm rib waveguides etched in silicon nitride on the printed interposer. Propagation loss 0.9 dB/cm across the C-band.', "P: light has no resistance to fight. Stop trying to make electrons faster."],
+    '1b': ['WDM bus', '512 dense wavelength channels per bus, 12.8 Tb/s per link, 64 parallel buses on each die edge.', 'Routing is scheduled in the optical domain, so packets never queue.'],
+    '1c': ['Photonic router', '8×8 non-blocking Mach-Zehnder crossbar with 0.4 ps reconfiguration and no buffering.', 'Every core can reach every core in a single hop.'],
+    '2a': ['Topological edge states', 'Symmetry-protected edge modes are immune to backscatter, so logic runs on channels that cannot leak.', 'This is the part that makes zero-resistance gates possible at room temperature.'],
+    '2b': ['Gate latency', '0.4 ps switching from a photonic Floquet lattice, with zero static leakage current.', 'No clock tree, no leakage floor, no thermal runaway.'],
+    '2c': ['Room-temperature coherence', 'Photonic isolation holds coherence at 300 K. No dilution refrigerator, no cryostat, no liquid helium.', 'Cooling was always the tax on quantum. This design refuses to pay it.'],
+    '3a': ['Diamond cold plate', 'Microchannel diamond cold plate spreads 18 kW across the die with a 6 K gradient.', 'Heat is removed where it is created, not after it has spread.'],
+    '3b': ['Phononic bandgap', 'A phononic crystal clads the logic islands and blocks heat transport between them, so hotspots cannot form.', 'The chip is designed to be boring to a thermal camera.'],
+    '3c': ['Power envelope', '18 kW package against roughly 3.0 MW for an equivalent GPU cluster: a 99.4% energy reduction per FLOP.', 'Same work, one thousandth of the electricity bill.'],
+    '4a': ['Interposer stack', 'Eleven printed strata at 2 µm routing pitch, coefficient of thermal expansion matched to the photonic die.', 'The substrate is grown with the chip, not ordered for it.'],
+    '4b': ['Routing density', '4.1 million printed vias per cm² with zero via defects on first-pass builds.', 'Density without a mask set. Nothing here needs a reticle.'],
+    '4c': ['Fabrication time', '38 hours from CAD file to finished interposer, against 90+ days for a masked wafer shuttle.', 'This is why the prototype exists at all.']
+  };
+  function showPop(hot) {
+    var id = hot.getAttribute('data-h'), d = SPECS[id];
+    if (!d) return;
+    $$('.hot').forEach(function (h) { h.classList.toggle('on', h === hot); });
+    $('#pop-t').textContent = d[0];
+    $('#pop-p').textContent = d[1];
+    $('#pop-n').textContent = d[2];
+    var c = hot.querySelector('.dot');
+    var x = parseFloat(c.getAttribute('cx')), y = parseFloat(c.getAttribute('cy'));
+    var stage = $('#bp-stage').getBoundingClientRect();
+    var left = (x / 640) * stage.width, top = (y / 400) * stage.height;
+    pop.style.left = Math.max(8, Math.min(stage.width - Math.min(310, stage.width * 0.86) - 8, left - 40)) + 'px';
+    pop.style.top = Math.max(8, Math.min(stage.height - 150, top + 26)) + 'px';
+    pop.classList.add('on');
+  }
+  $$('.hot').forEach(function (h) {
+    h.addEventListener('click', function () { showPop(h); });
+    h.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showPop(h); }
+    });
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.hot') && !e.target.closest('.pop')) hidePop();
+  });
+
+  /* ---------- benchmark simulator ---------- */
+  var pIn = $('#params'), tIn = $('#tokens'), eIn = $('#eff');
+  var GPU_FLOPS = 1.5e18, P67_FLOPS = 1.2e21, GPU_W = 3.0e6, P67_W = 1.8e4;
+
+  function fmtTime(s) {
+    if (s < 1) return (s * 1000).toFixed(0) + ' ms';
+    if (s < 60) return s.toFixed(1) + ' s';
+    if (s < 3600) return (s / 60).toFixed(1) + ' min';
+    if (s < 86400) return (s / 3600).toFixed(1) + ' h';
+    if (s < 86400 * 400) return (s / 86400).toFixed(1) + ' days';
+    return (s / 86400 / 365).toFixed(1) + ' years';
+  }
+  function fmtE(kwh) {
+    if (kwh < 1) return (kwh * 1000).toFixed(0) + ' Wh';
+    if (kwh < 1000) return kwh.toFixed(1) + ' kWh';
+    if (kwh < 1e6) return (kwh / 1000).toFixed(1) + ' MWh';
+    return (kwh / 1e6).toFixed(2) + ' GWh';
+  }
+  function bench() {
+    var P = +pIn.value * 1e9, D = +tIn.value * 1e12, eff = +eIn.value / 100;
+    $('#v-params').textContent = pIn.value + ' B';
+    $('#v-tokens').textContent = (+tIn.value).toFixed(1) + ' T';
+    $('#v-eff').textContent = eIn.value + '%';
+    var flops = 6 * P * D;
+    var tG = flops / (GPU_FLOPS * eff), tP = flops / (P67_FLOPS * eff);
+    var eG = GPU_W * tG / 3.6e6, eP = P67_W * tP / 3.6e6;
+    $('#out-time').textContent = fmtTime(tP) + ' vs ' + fmtTime(tG);
+    $('#out-energy').textContent = fmtE(eP) + ' vs ' + fmtE(eG);
+    var ratio = tG / tP;
+    $('#out-speedup').textContent = ratio >= 10 ? Math.round(ratio) + '× faster' : ratio.toFixed(1) + '× faster';
+    $('#bar-t-gpu').style.width = '100%';
+    $('#bar-t-p67').style.width = Math.max(1.5, 100 * tP / tG) + '%';
+    $('#bar-e-gpu').style.width = '100%';
+    $('#bar-e-p67').style.width = Math.max(1, 100 * eP / eG) + '%';
+    $('#bar-s').style.width = Math.min(100, 100 * ratio / 1000) + '%';
+  }
+  [pIn, tIn, eIn].forEach(function (i) { i.addEventListener('input', bench); });
+  bench();
+
+  /* ---------- gallery ---------- */
+  var PAL = [['#00F0FF', '#7000FF'], ['#00F0FF', '#0a7f8f'], ['#a06bff', '#7000FF'], ['#00F0FF', '#E8F6FF']];
+  function rnd(seed) { var s = seed; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+  function plate(kind, seed) {
+    var r = rnd(seed), c = PAL[kind % PAL.length], out = [], i;
+    out.push('<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">');
+    out.push('<defs><radialGradient id="g' + seed + '"><stop offset="0" stop-color="' + c[0] +
+      '" stop-opacity=".55"/><stop offset="1" stop-color="' + c[1] + '" stop-opacity="0"/></radialGradient></defs>');
+    out.push('<rect width="300" height="300" fill="#05070c"/>');
+    out.push('<circle cx="150" cy="150" r="150" fill="url(#g' + seed + ')"/>');
+    if (kind === 0) {
+      for (i = 1; i <= 9; i++) out.push('<circle cx="150" cy="150" r="' + i * 15 + '" fill="none" stroke="' + c[0] + '" stroke-width=".7" opacity="' + (0.5 - i * 0.04) + '"/>');
+      for (i = 0; i < 40; i++) out.push('<path d="M' + (r() * 300).toFixed(0) + ' 150H' + (r() * 300).toFixed(0) + '" stroke="' + c[1] + '" stroke-width=".5" opacity=".5"/>');
+    } else if (kind === 1) {
+      for (i = 0; i < 14; i++) out.push('<path d="M0 ' + (18 + i * 20) + 'q75 ' + (r() * 40 - 20).toFixed(0) + ' 150 0t150 0" fill="none" stroke="' + c[i % 2] + '" stroke-width="' + (0.6 + r()).toFixed(1) + '" opacity="' + (0.3 + r() * 0.6).toFixed(2) + '"/>');
+    } else if (kind === 2) {
+      for (var y = 0; y < 6; y++) for (var x = 0; x < 6; x++) {
+        var cx = 40 + x * 44 + (y % 2) * 22, cy = 40 + y * 44;
+        out.push('<path d="M' + cx + ' ' + (cy - 12) + 'l12 7v14l-12 7-12-7v-14z" fill="none" stroke="' + c[x % 2] + '" stroke-width=".8" opacity=".65"/>');
+      }
+    } else if (kind === 3) {
+      for (i = 0; i < 16; i++) out.push('<circle cx="' + (r() * 300).toFixed(0) + '" cy="' + (r() * 300).toFixed(0) + '" r="' + (8 + r() * 34).toFixed(0) + '" fill="' + c[i % 2] + '" opacity="' + (0.05 + r() * 0.16).toFixed(2) + '"/>');
+      out.push('<path d="M150 150m-70 0a70 70 0 1 0 140 0a70 70 0 1 0-140 0" fill="none" stroke="' + c[0] + '" stroke-width=".8" opacity=".7"/>');
+    } else if (kind === 4) {
+      for (i = 0; i < 7; i++) out.push('<rect x="' + (30 + i * 6) + '" y="' + (30 + i * 6) + '" width="' + (240 - i * 12) + '" height="' + (240 - i * 12) + '" fill="none" stroke="' + c[i % 2] + '" stroke-width="' + (1.1 - i * 0.1).toFixed(1) + '" opacity=".7"/>');
+    } else if (kind === 5) {
+      out.push('<rect x="60" y="80" width="180" height="140" rx="10" fill="none" stroke="' + c[0] + '" stroke-width="1.2"/>');
+      out.push('<rect x="80" y="100" width="140" height="100" rx="4" fill="none" stroke="' + c[1] + '" stroke-width=".8" opacity=".8"/>');
+      for (i = 0; i < 10; i++) out.push('<circle cx="' + (80 + i * 15) + '" cy="212" r="2" fill="' + c[0] + '"/>');
+    } else if (kind === 6) {
+      for (var yy = 0; yy < 4; yy++) for (var xx = 0; xx < 4; xx++)
+        out.push('<rect x="' + (35 + xx * 60) + '" y="' + (35 + yy * 60) + '" width="52" height="52" fill="none" stroke="' + c[(xx + yy) % 2] + '" stroke-width=".8" opacity=".7"/>');
+    } else {
+      out.push('<circle cx="150" cy="150" r="86" fill="none" stroke="' + c[0] + '" stroke-width="1" opacity=".8"/>');
+      out.push('<path d="M128 196V104h26a26 26 0 0 1 0 52h-26" fill="none" stroke="#E8F6FF" stroke-width="9" stroke-linecap="square"/>');
+      for (i = 0; i < 24; i++) { var a = i / 24 * 6.283; out.push('<circle cx="' + (150 + Math.cos(a) * 108).toFixed(1) + '" cy="' + (150 + Math.sin(a) * 108).toFixed(1) + '" r="1.6" fill="' + c[1] + '"/>'); }
+    }
+    out.push('</svg>');
+    return out.join('');
+  }
+  var CAPS = ['Die floorplan · P67DS-A', 'Photonic waveguide mesh', 'Topological lattice macro',
+    'Thermal map · 18 kW envelope', 'Interposer strata', 'Casing study · founder edition',
+    'Wafer macro · 16 die array', 'Core macro · etched monogram'];
+  var gal = $('#gal');
+  CAPS.forEach(function (cap, i) {
+    var fig = document.createElement('figure');
+    fig.className = 'shot';
+    fig.style.margin = '0';
+    fig.innerHTML = plate(i, 101 + i * 37) + '<figcaption>' + cap + '</figcaption>';
+    fig.addEventListener('click', function () { openLB(i, cap); });
+    gal.appendChild(fig);
+  });
+
+  /* ---------- lightbox ---------- */
+  var lb = $('#lb');
+  function openLB(i, cap) {
+    $('#lb-art').innerHTML = plate(i, 101 + i * 37);
+    $('#lb-t').textContent = cap;
+    lb.classList.add('on');
+  }
+  function closeLB() { lb.classList.remove('on'); }
+  $('#lb-x').addEventListener('click', closeLB);
+  lb.addEventListener('click', function (e) { if (e.target === lb) closeLB(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeLB(); hidePop(); } });
+})();
+</script>
+</body>
+</html>
